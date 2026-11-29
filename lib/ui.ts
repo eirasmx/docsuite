@@ -139,10 +139,7 @@ function buildControlPanel(): HTMLElement {
   // Button group - centered horizontally with wrap support
   const buttonGroup = Div()
     .class('control-panel-button-group')
-    .children(
-      uploadButton,
-      newDocButton(newButton.id, t(newButton.labelKey), APP_TARGET.newExtension),
-    )
+    .children(uploadButton, newDocButton(newButton.id, t(newButton.labelKey), APP_TARGET.newExtension))
     .build();
 
   // Container - centered in viewport
