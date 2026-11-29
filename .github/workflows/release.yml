@@ -1,6 +1,8 @@
-name: Manual Release
+name: Release
 
 on:
+  push:
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag_name:
@@ -11,11 +13,20 @@ on:
         description: "Release description"
         required: true
         default: "Manual release via GitHub Actions"
+      skip_tests:
+        description: "Skip format, lint and unit tests"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
-  build-and-release:
+  test:
+    name: Test
+    if: ${{ inputs.skip_tests != true }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -23,28 +34,48 @@ jobs:
       - name: Set up the toolchain
         uses: ./.github/actions/setup
 
-      - name: Build project
-        run: bash bin/build.sh
+      - name: Check formatting
+        run: pnpm run format:check
 
-      - name: Create Single-File HTML
-        run: node bin/bundle_single_html.js
+      - name: Run oxlint and TypeScript checks
+        run: pnpm run lint:ts
 
-      - name: Create ZIP archive
+      - name: Run unit tests
+        run: pnpm run test
+
+  release:
+    name: Build and publish
+    needs: test
+    if: ${{ !cancelled() && (needs.test.result == 'success' || needs.test.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up the toolchain
+        uses: ./.github/actions/setup
+
+      - name: Build the Word, Excel and Slides apps
         run: |
-          cd dist
-          zip -r ../document-editor.zip .
-          cd ..
+          mkdir release
+          for app in word excel slides; do
+            bash bin/build.sh "$app"
+            node bin/bundle_single_html.js "$app"
+            cp "dist/$app/single-file.html" "release/$app-editor.html"
+            (cd "dist/$app" && zip -qr "../../release/$app-editor.zip" . -x single-file.html)
+          done
 
-      - name: Create Release
-        id: create_release
+      - name: Create release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ github.event.inputs.tag_name }}
-          name: Release ${{ github.event.inputs.tag_name }}
-          body: ${{ github.event.inputs.release_body }}
-          files: |
-            document-editor.zip
-            dist/single-file.html
+          tag_name: ${{ inputs.tag_name || github.ref_name }}
+          name: Release ${{ inputs.tag_name || github.ref_name }}
+          body: ${{ inputs.release_body }}
+          generate_release_notes: ${{ github.event_name == 'push' }}
+          files: release/*
           draft: false
           prerelease: false
         env:
