@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path, { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
+import { parseAppTarget } from './bin/app-targets.mjs';
 import { workspaceSourceAliases } from './bin/workspace-aliases.mjs';
 import { PAGES, generate as generatePages } from './bin/build-pages.mjs';
 import { generate as generateLlmsFull } from './bin/llms-full.mjs';
@@ -47,7 +48,7 @@ const cleanUrls = (publicDirName: string): Plugin => {
       server.middlewares.use(middlewareFor(path.join(__dirname, publicDirName)));
     },
     configurePreviewServer(server) {
-      server.middlewares.use(middlewareFor(path.join(__dirname, path.basename(server.config.build.outDir))));
+      server.middlewares.use(middlewareFor(path.resolve(__dirname, server.config.build.outDir)));
     },
   };
 };
@@ -181,10 +182,12 @@ const generatedPages = (): Plugin => {
 
 export default defineConfig(({ command }) => {
   const publicDirName = 'public';
+  const appTarget = parseAppTarget(process.env.APP_TARGET ?? 'word');
 
   return {
     base: './',
     publicDir: publicDirName,
+    define: { __APP_TARGET__: JSON.stringify(appTarget) },
     server: {
       headers: { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' },
     },
@@ -212,14 +215,14 @@ export default defineConfig(({ command }) => {
       ],
     },
     build: {
-      outDir: 'dist',
+      outDir: `dist/${appTarget}`,
       manifest: true,
-      // Three HTML entries: / (static landing, no editor bundle), /editor (the
-      // app) and /history (the local library, which reads IndexedDB metadata
-      // and never loads the editor stack).
+      // Two HTML entries: /editor (the app, whose bare URL is the start page)
+      // and /history (the local library, which reads IndexedDB metadata and
+      // never loads the editor stack). bin/apply-app-target.mjs writes the
+      // redirect that serves / after the build.
       rollupOptions: {
         input: {
-          main: resolve(__dirname, 'index.html'),
           editor: resolve(__dirname, 'editor.html'),
           history: resolve(__dirname, 'history.html'),
         },

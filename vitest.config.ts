@@ -7,6 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export default defineConfig({
+  define: { __APP_TARGET__: JSON.stringify('word') },
   resolve: {
     alias: [{ find: '@', replacement: __dirname }, ...workspaceSourceAliases(__dirname)],
   },

@@ -1,5 +1,7 @@
 /// <reference types="vite/client" />
 
+declare const __APP_TARGET__: import('./bin/app-targets.mjs').AppTargetId;
+
 interface ImportMetaEnv {
   readonly VITE_LOCAL_MODEL_ID?: string;
   readonly VITE_LOCAL_MODEL_URL?: string;

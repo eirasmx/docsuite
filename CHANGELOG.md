@@ -9,6 +9,13 @@ notes. Entries describe what users experience, not internal refactors.
 
 ### Changed
 
+- The editor is now three standalone apps: Word, Excel and Slides. Each has its
+  own build and install name, opens straight to its own New and
+  Open buttons, is tinted in its own colour in the browser and installed
+  app (Word blue, Excel green, Slides orange), and ships only its own editor engine plus the PDF viewer. Files
+  of another app's type are not offered in the file picker. Build with
+  `pnpm build:word`, `pnpm build:excel` or `pnpm build:slides` (output in
+  `dist/<app>`); `pnpm build` runs all three.
 - Opening a Word or PowerPoint file downloads only the font faces the document
   actually uses (regular / bold / italic), instead of every face of every
   family up front. Pasting or applying a new style still fetches what it needs.

@@ -28,16 +28,19 @@ COPY . .
 # exact source identity with --build-arg BUILD_REVISION=<git SHA>. Archives
 # without a revision get an explicit content:<sha256> marker instead.
 ARG BUILD_REVISION
+# Which app this image serves: word, excel or slides.
+ARG APP_TARGET=word
 
 # Build the workspace packages, encode WASM for plain HTTP, then build the app.
 # Do this before build.sh hashes the vendor tree, so sw.js names the served bytes.
-RUN pnpm -r run prepare && node bin/prepare-docker-wasm.mjs public && BUILD_REVISION="$BUILD_REVISION" pnpm run build
+RUN pnpm -r run prepare && node bin/prepare-docker-wasm.mjs public && BUILD_REVISION="$BUILD_REVISION" pnpm run "build:$APP_TARGET"
 
 #FROM nginxinc/nginx-unprivileged:stable-alpine
 #COPY --from=builder /app/dist /usr/share/nginx/html
 
 FROM joseluisq/static-web-server:2.42.0
-COPY --from=builder /app/dist /public
+ARG APP_TARGET=word
+COPY --from=builder /app/dist/${APP_TARGET} /public
 # static-web-server does not read dist/_headers (that is Cloudflare Pages'
 # format), and its extension-based defaults cache HTML for a day and every
 # stable-named .js/.css for a year -- so a pulled image can keep serving the

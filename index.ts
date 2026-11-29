@@ -18,6 +18,7 @@ import { applyDocumentLanguage } from '@ranuts/shared/i18n';
 import { getDocmentObj } from '@ranuts/shared/store';
 import { initAnalytics } from './lib/analytics';
 import { createControlPanel, hideControlPanel, hideLanding, showControlPanel } from './lib/ui';
+import { APP_TARGET } from './lib/app-target';
 import 'ranui/button';
 import 'ranui/card';
 import { initWebMcp } from './lib/web-mcp';
@@ -37,6 +38,8 @@ declare global {
     };
   }
 }
+
+document.title = APP_TARGET.name;
 
 // Reflect the detected shell language on <html> (lang, and dir for RTL locales
 // like fa). The static landing pages carry their own lang/dir in the HTML.
@@ -98,9 +101,9 @@ if (opensSomething) document.body.classList.add('opening-document');
 // Initialize UI components
 createControlPanel();
 
-// This bundle runs on /editor (editor.html). The homepage / is a static landing
-// page whose CTAs navigate here (?new=, ?open=local); legacy deep links on /
-// are redirected here by an inline script in index.html.
+// This bundle runs on /editor (editor.html), the start page of the app: a bare
+// visit shows the New and Open buttons. / is a redirect written at build time
+// by bin/apply-app-target.mjs.
 // Check for file or src parameter in URL
 // Both parameters support opening document from URL
 // Priority: file > src (for backward compatibility)
@@ -122,13 +125,11 @@ window.addEventListener('message', (event: MessageEvent) => {
   if (event.origin === location.origin && event.source === frame?.contentWindow && event.data?.type === 'agent:toggle')
     toggleAgentPanelLazy();
 });
-// Deep-link to a blank document: ?new=docx|xlsx|pptx opens the editor straight
-// into a new file (skipping the landing hero). The localized homepages use it —
-// e.g. /zh-CN/ links to `/?locale=zh-CN&new=docx`, so i18n (which reads ?locale)
-// boots the editor UI in Chinese and drops the user directly into editing.
+// Deep-link to a blank document: ?new=<this app's extension> opens the editor
+// straight into a new file (skipping the start page).
 const newExtRaw = params['new'];
 const newExt = typeof newExtRaw === 'string' ? newExtRaw.replace(/^\./, '').toLowerCase() : '';
-const createNewOnLoad = ['docx', 'xlsx', 'pptx'].includes(newExt) && !documentUrl;
+const createNewOnLoad = newExt === APP_TARGET.newExtension && !documentUrl;
 // `?open=local`: a static landing page (e.g. /zh-CN/) stashed a picked file in
 // IndexedDB via public/open-local.js — take it out and open it on boot.
 const openParam = params['open'];
@@ -147,16 +148,15 @@ const openLocalOnLoad = openParam === 'local' && !documentUrl && !createNewOnLoa
 // saved on this device.
 const savedParam = params['saved'] ?? '';
 
-// Landing hero orchestration. Only the bare homepage (no ?file/?src/?new, not
-// embedded) shows the crawlable hero. If a document is about to load or be
-// created, or we're embedded, hide it immediately to avoid a flash before the
-// editor takes over.
+// Start page orchestration. Only a bare visit (no ?file/?src/?new, not embedded)
+// shows the New and Open buttons. If a document is about to load or be created,
+// or we're embedded, hide them immediately to avoid a flash before the editor
+// takes over.
 const isEmbedded = document.body.classList.contains('embed-mode');
 if (documentUrl || isEmbedded || createNewOnLoad || openLocalOnLoad || savedParam) {
   hideLanding();
 } else {
-  // Bare /editor with nothing to open: the landing lives at / now.
-  window.location.replace('/');
+  showControlPanel();
 }
 
 void (async () => {
@@ -216,8 +216,7 @@ void (async () => {
   if (savedParam && !isEmbedded) window.location.replace('/');
 })();
 
-// No boot-time recovery offer here on purpose. /editor never opens empty (a
-// bare visit is redirected to the landing above), so anything shown on boot
+// No boot-time recovery offer here on purpose. Anything shown on boot
 // interrupts a document the user is already working in to talk about a
 // different one -- which is what it did, and it was wrong every time. Old work
 // is offered where the user is not mid-task instead: the landing page's
@@ -327,8 +326,8 @@ const initPwaInstall = () => {
     .attr('manual-chrome', '')
     // use-local-storage: avoid showing the prompt too often
     .attr('use-local-storage', '')
-    .attr('name', 'Document Editor')
-    .attr('description', 'A privacy-focused, local web-based document editor.')
+    .attr('name', APP_TARGET.name)
+    .attr('description', APP_TARGET.description)
     .attr('install-description', 'Install the App for a better offline experience and quick access.');
   if (manifest?.href) builder.attr('manifest-url', manifest.href);
   if (icon?.href) builder.attr('icon', icon.href);

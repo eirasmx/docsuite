@@ -6,7 +6,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host --force",
-    "build": "sh ./bin/build.sh",
+    "dev:excel": "APP_TARGET=excel vite --host --force",
+    "dev:slides": "APP_TARGET=slides vite --host --force",
+    "build": "pnpm build:word && pnpm build:excel && pnpm build:slides",
+    "build:word": "sh ./bin/build.sh word",
+    "build:excel": "sh ./bin/build.sh excel",
+    "build:slides": "sh ./bin/build.sh slides",
     "build:pages": "node bin/build-pages.mjs",
     "sitemap:lastmod": "node bin/sitemap-lastmod.mjs",
     "build:single": "node bin/bundle_single_html.js",

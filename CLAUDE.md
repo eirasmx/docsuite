@@ -36,7 +36,9 @@ gh pr merge --auto --rebase      # 检查全绿后自动 rebase 合并（约 15 
 ```bash
 pnpm install --frozen-lockfile   # 安装依赖
 pnpm run dev                     # 启动开发服务器（含热更新）
-pnpm run build                   # 生产构建（执行 bin/build.sh）
+pnpm run build                   # 三个独立应用各构建一次（word、excel、slides），输出到 dist/<app>
+pnpm run build:word              # 只构建一个应用；excel、slides 同理（bin/build.sh <app>）
+pnpm run dev:excel               # 开发服务器默认是 word；APP_TARGET=excel|slides 切换
 pnpm run build:single            # 打包为单个 HTML 文件
 pnpm run lint:ts                 # oxlint + workspace rebuild + tsc --noEmit（CI 必跑）
 pnpm run format:check            # prettier 格式检查（CI 必跑）
@@ -49,6 +51,29 @@ pnpm run clean:e2e               # 删掉 E2E_PORT 隔离跑留下的 dist-e2e-*
 CORPUS_DIR=<本地语料目录> pnpm run test:e2e:corpus   # 真实文档回归矩阵（本地/夜间，语料不入库）
 pnpm run lint                    # lint:ts + lint:docker
 ```
+
+---
+
+## Standalone apps (Word, Excel, Slides)
+
+The site is no longer one combined editor. There are three apps built from this one
+codebase, selected by the `APP_TARGET` environment variable (`word`, `excel`, `slides`).
+
+- `bin/app-targets.mjs` is the single source of truth: names, new-file extension,
+  document type, editor folder and SDK folder per app. The runtime reads it through
+  `lib/app-target.ts` (build-time constant `__APP_TARGET__`, defined in `vite.config.ts`
+  and `vitest.config.ts`).
+- `bin/build.sh <app>` builds into `dist/<app>`, then runs `bin/apply-app-target.mjs`,
+  which writes that app's `manifest.json` and the `/` redirect page, restricts the
+  service worker's `EDITOR_BOOTSTRAP_HTML` to the app's editor, and deletes the other
+  apps' engine folders before the vendor tree is hashed into `VENDOR_VERSION`.
+- The PDF viewer ships in every app. It loads `sdkjs/word`, so that folder is never
+  pruned. See `unusedVendorFolders` in `bin/app-targets.mjs`.
+- The start page is the bare `/editor` (the control panel with one New button and
+  the Open button). `/` only redirects there.
+- Opening a file that belongs to another app is rejected by `assertOpenableInApp`.
+- The Docker image takes `--build-arg APP_TARGET=<app>`.
+- `.github/workflows/release.yml` tests, then builds all three apps and publishes `<app>-editor.zip` and `<app>-editor.html` (single file, `bin/bundle_single_html.js <app>`) to one release. Run it from the Actions tab or push a `v*` tag.
 
 ---
 
