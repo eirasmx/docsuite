@@ -444,7 +444,6 @@ export const es: Partial<I18nMessages> = {
   historyPageInfo: 'Página {page} de {pages}',
   historyPrev: 'Anterior',
   historyNext: 'Siguiente',
-  historyBack: 'Abrir el editor',
   historyAutosaveLabel: 'Guardado automático',
   historyAutosaveOff:
     'El guardado automático está desactivado: lo que edites ahora no se guarda y se perderá al cerrar la página.',

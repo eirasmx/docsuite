@@ -439,7 +439,6 @@ export const en: I18nMessages = {
   historyPageInfo: 'Page {page} of {pages}',
   historyPrev: 'Previous',
   historyNext: 'Next',
-  historyBack: 'Open the editor',
   historyAutosaveLabel: 'Autosave',
   historyAutosaveOff: 'Autosave is off: what you edit now is not being saved, and closing the page will lose it.',
   historyRetention:

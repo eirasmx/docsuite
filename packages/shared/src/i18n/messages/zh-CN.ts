@@ -415,7 +415,6 @@ export const zhCN: I18nMessages = {
   historyPageInfo: '第 {page} / {pages} 页',
   historyPrev: '上一页',
   historyNext: '下一页',
-  historyBack: '打开编辑器',
   historyAutosaveLabel: '自动保存',
   historyAutosaveOff: '自动保存已关闭：现在编辑的内容不会再被保存，关掉页面就没有了。',
   historyRetention: '每篇文档会在你最后一次编辑或打开的 7 天后自动删除。你也可以随时在这里手动删除，删除立即生效。',

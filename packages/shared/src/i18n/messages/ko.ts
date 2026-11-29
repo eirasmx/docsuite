@@ -424,7 +424,6 @@ export const ko: Partial<I18nMessages> = {
   historyPageInfo: '{pages}페이지 중 {page}페이지',
   historyPrev: '이전',
   historyNext: '다음',
-  historyBack: '편집기 열기',
   historyAutosaveLabel: '자동 저장',
   historyAutosaveOff: '자동 저장이 꺼져 있습니다. 지금 편집하는 내용은 저장되지 않으며 페이지를 닫으면 사라집니다.',
   historyRetention:

@@ -457,7 +457,6 @@ export const de: Partial<I18nMessages> = {
   historyPageInfo: 'Seite {page} von {pages}',
   historyPrev: 'Zurück',
   historyNext: 'Weiter',
-  historyBack: 'Editor öffnen',
   historyAutosaveLabel: 'Automatisch speichern',
   historyAutosaveOff:
     'Automatisches Speichern ist aus: Was Sie jetzt bearbeiten, wird nicht gespeichert und geht beim Schließen der Seite verloren.',

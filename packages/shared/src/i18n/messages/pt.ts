@@ -439,7 +439,6 @@ export const pt: Partial<I18nMessages> = {
   historyPageInfo: 'Página {page} de {pages}',
   historyPrev: 'Anterior',
   historyNext: 'Seguinte',
-  historyBack: 'Abrir o editor',
   historyAutosaveLabel: 'Gravação automática',
   historyAutosaveOff:
     'O salvamento automático está desligado: o que você editar agora não fica salvo e se perde ao fechar a página.',

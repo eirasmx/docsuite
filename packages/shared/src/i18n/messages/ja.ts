@@ -436,7 +436,6 @@ export const ja: Partial<I18nMessages> = {
   historyPageInfo: '{pages} ページ中 {page} ページ目',
   historyPrev: '前へ',
   historyNext: '次へ',
-  historyBack: 'エディターを開く',
   historyAutosaveLabel: '自動保存',
   historyAutosaveOff: '自動保存はオフです。いま編集している内容は保存されず、ページを閉じると失われます。',
   historyRetention:
