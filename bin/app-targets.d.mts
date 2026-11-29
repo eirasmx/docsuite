@@ -9,6 +9,7 @@ export interface AppTarget {
   documentType: 'word' | 'cell' | 'slide';
   editorApp: string;
   sdkFolder: string;
+  releaseFolder: string;
 }
 
 export const APP_TARGETS: Record<AppTargetId, AppTarget>;

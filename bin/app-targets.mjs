@@ -9,6 +9,7 @@ export const APP_TARGETS = {
     documentType: 'word',
     editorApp: 'documenteditor',
     sdkFolder: 'word',
+    releaseFolder: 'word',
   },
   excel: {
     name: 'Excel Editor',
@@ -19,6 +20,7 @@ export const APP_TARGETS = {
     documentType: 'cell',
     editorApp: 'spreadsheeteditor',
     sdkFolder: 'cell',
+    releaseFolder: 'excel',
   },
   slides: {
     name: 'Slides Editor',
@@ -29,6 +31,7 @@ export const APP_TARGETS = {
     documentType: 'slide',
     editorApp: 'presentationeditor',
     sdkFolder: 'slide',
+    releaseFolder: 'powerpoint',
   },
 };
 
