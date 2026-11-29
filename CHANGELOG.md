@@ -9,6 +9,8 @@ notes. Entries describe what users experience, not internal refactors.
 
 ### Changed
 
+- Start another document from File, Create New in the editor. It opens a blank
+  document in a new tab.
 - New blank Word documents now start in Arial 12 instead of the engine's own
   default.
 - Each app now opens straight into a new blank document instead of the New and

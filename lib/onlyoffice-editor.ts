@@ -1,4 +1,5 @@
 import { getDocumentCloseRevision } from './document-open';
+import { isEmbedMode } from './embed-mode';
 import 'ranui/message';
 import { waitForAppWorkerControl } from './offline-worker-control';
 import { getOnlyOfficeLang, t } from '@ranuts/shared/i18n';
@@ -185,6 +186,8 @@ function createPersonalEditorInstance(config: {
       // spreadsheet editor (found by the UI crawl).
       coEditing: { mode: 'fast', change: false },
       lang: editorLang,
+      // File > Create New opens a blank document in a new tab and leaves this one untouched.
+      ...(!isEmbedMode() ? { createUrl: new URL('/editor', location.href).href } : {}),
       user: {
         id: 'local-user',
         name: 'Guest',
