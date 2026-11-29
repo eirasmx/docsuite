@@ -3,11 +3,15 @@
 # Exit on error
 set -e
 
+# Each app (word, excel, slides) is its own build with its own output directory.
+APP_TARGET=$(node -e "import('./bin/app-targets.mjs').then((m) => console.log(m.parseAppTarget(process.argv[1])))" "${1:-}")
+export APP_TARGET
+
 PUBLIC_DIR="public"
-DIST_DIR="dist"
+DIST_DIR="dist/$APP_TARGET"
 VITE_MODE_ARGS=""
 
-echo "Starting build process (publicDir: $PUBLIC_DIR, outDir: $DIST_DIR)..."
+echo "Starting build process (app: $APP_TARGET, publicDir: $PUBLIC_DIR, outDir: $DIST_DIR)..."
 
 # Workspace exports resolve to dist, so rebuild them before Vite reads those
 # files. Installation-time prepare alone leaves later source edits stale.
@@ -69,6 +73,11 @@ fi
 node bin/locale-fill.mjs
 
 pnpm vite build $VITE_MODE_ARGS
+
+# Make the output a standalone app: its own manifest and start page, a service
+# worker that only precaches its own editor, and no engine files of the other apps.
+# Must run before the vendor tree is hashed into VENDOR_VERSION below.
+node bin/apply-app-target.mjs "$DIST_DIR" "$APP_TARGET"
 
 # Hash exact inline bootstrap bytes after Vite transforms the editor entry.
 # The meta policy travels with the cached shell on every static host.

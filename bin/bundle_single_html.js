@@ -2,9 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { parseAppTarget } from './app-targets.mjs';
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const DIST_DIR = path.resolve(__dirname, '../dist');
+const DIST_DIR = path.resolve(__dirname, '../dist', parseAppTarget(process.argv[2] ?? ''));
 const OUTPUT_FILE = path.resolve(DIST_DIR, 'single-file.html');
 
 function getBase64(file) {
@@ -40,13 +42,13 @@ function walkDir(dir, callback) {
 
 function bundle() {
   console.log('Starting Single-File HTML bundling...');
-  let html = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8');
+  let html = fs.readFileSync(path.join(DIST_DIR, 'editor.html'), 'utf8');
 
   // 1. Collect all files into VFS
   const vfs = {};
   walkDir(DIST_DIR, (filePath) => {
     const relativePath = path.relative(DIST_DIR, filePath);
-    if (relativePath === 'index.html' || relativePath === 'single-file.html' || relativePath === 'sw.js') return;
+    if (relativePath === 'editor.html' || relativePath === 'single-file.html' || relativePath === 'sw.js') return;
 
     console.log(`Bunding: ${relativePath}`);
     const content = getBase64(filePath);
