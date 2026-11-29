@@ -109,12 +109,6 @@
   letter-spacing: -0.03em;
   font-weight: 700;
 }
-.history-header-actions {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: var(--ran-space-4);
-}
 .history-intro {
   margin: 0;
   /* 60ch lands at roughly 65 characters per line -- the middle of the 45-75
@@ -175,13 +169,12 @@
 }
 
 /* Button scale. Two sizes, and which one to use is decided by what the button
-   acts on, not by where it happens to sit: a page-level action (open the
-   editor, delete everything) is the same 42px as a landing-page CTA, while an
+   acts on, not by where it happens to sit: a page-level action (delete
+   everything) is the same 42px as a landing-page CTA, while an
    action that belongs to one row of a table is smaller so a list of them does
    not read as a stack of calls to action. Same split as the component libraries
    (Ant's `size`, Material's density) -- the point is that it is a rule, not a
    value picked per page. */
-.history-header-actions r-button::part(content),
 .history-empty-action::part(content) {
   min-height: max(var(--app-control-page), var(--app-control-height));
   box-sizing: border-box;
@@ -499,16 +492,6 @@
   }
   .history-row-facts .fact-size {
     display: none;
-  }
-  /* Only the header's text action aligns to the column edge; empty-state
-     primary actions retain balanced horizontal padding. */
-  .history-header-actions r-button::part(content) {
-    min-height: max(var(--app-control-page), var(--app-control-height));
-    box-sizing: border-box;
-    padding-left: 0;
-  }
-  .history-header-actions {
-    margin-left: 0;
   }
   .history-search {
     width: 100%;
