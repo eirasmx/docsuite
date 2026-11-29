@@ -60,10 +60,18 @@ jobs:
 
       - name: Build the Word, Excel and Slides apps
         run: |
-          mkdir release
           for app in word excel slides; do
             bash bin/build.sh "$app"
-            (cd "dist/$app" && zip -qr "../../release/$app-editor.zip" .)
+          done
+
+      - name: Split the builds into a shared core and one thin folder per app
+        run: node bin/split-core.mjs dist release-tree
+
+      - name: Package the release downloads
+        run: |
+          mkdir release
+          for folder in core word excel powerpoint; do
+            (cd "release-tree/$folder" && zip -qr "../../release/$folder.zip" .)
           done
 
       - name: Create release
@@ -71,10 +79,28 @@ jobs:
         with:
           tag_name: ${{ inputs.tag_name || github.ref_name }}
           name: Release ${{ inputs.tag_name || github.ref_name }}
-          body: ${{ inputs.release_body }}
+          body: |
+            ${{ inputs.release_body }}
+
+            To run an app, extract core.zip and one of word.zip, excel.zip or powerpoint.zip into the same folder.
           generate_release_notes: ${{ github.event_name == 'push' }}
           files: release/*
           draft: false
           prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish the demo branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.tag_name || github.ref_name }}
+        run: |
+          cp bin/demo/vercel.json bin/demo/assemble.sh release-tree/
+          cd release-tree
+          git init -q -b demo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Demo build for $RELEASE_TAG"
+          # One fresh commit per release, so built binaries never pile up in the branch history.
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" demo
