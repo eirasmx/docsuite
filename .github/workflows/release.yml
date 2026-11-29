@@ -63,9 +63,7 @@ jobs:
           mkdir release
           for app in word excel slides; do
             bash bin/build.sh "$app"
-            node bin/bundle_single_html.js "$app"
-            cp "dist/$app/single-file.html" "release/$app-editor.html"
-            (cd "dist/$app" && zip -qr "../../release/$app-editor.zip" . -x single-file.html)
+            (cd "dist/$app" && zip -qr "../../release/$app-editor.zip" .)
           done
 
       - name: Create release
