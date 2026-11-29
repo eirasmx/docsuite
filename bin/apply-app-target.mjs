@@ -3,6 +3,9 @@ import { join } from 'node:path';
 
 import { APP_TARGETS, editorBootstrapPath, parseAppTarget, unusedVendorFolders } from './app-targets.mjs';
 
+const LIGHT_THEME_COLOR_TAG = /(<meta name="theme-color" media="\(prefers-color-scheme: light\)" content=")[^"]*(")/;
+const BOOTSTRAP_LIST = /const EDITOR_BOOTSTRAP_HTML = \[[\s\S]*?\];/;
+
 const START_PAGE = `<!doctype html>
 <html lang="en">
   <head>
@@ -34,12 +37,14 @@ export async function writeManifest(directory, targetId) {
 }
 
 export async function writeBrowserThemeColor(directory, targetId) {
-  const lightThemeColor = /(<meta name="theme-color" media="\(prefers-color-scheme: light\)" content=")[^"]*(")/;
+  const { themeColor } = APP_TARGETS[targetId];
   for (const page of ['editor.html', 'history.html']) {
     const path = join(directory, page);
     const source = await readFile(path, 'utf8');
-    if (!lightThemeColor.test(source)) throw new Error(`${page} has no light theme-color meta tag to recolor`);
-    await writeFile(path, source.replace(lightThemeColor, `$1${APP_TARGETS[targetId].themeColor}$2`));
+    if (!LIGHT_THEME_COLOR_TAG.test(source)) {
+      throw new Error(`${page} has no light theme-color meta tag to recolor`);
+    }
+    await writeFile(path, source.replace(LIGHT_THEME_COLOR_TAG, `$1${themeColor}$2`));
   }
 }
 
@@ -50,10 +55,12 @@ export async function writeStartPage(directory, targetId) {
 export async function restrictServiceWorkerToTarget(directory, targetId) {
   const path = join(directory, 'sw.js');
   const source = await readFile(path, 'utf8');
-  const bootstrapList = /const EDITOR_BOOTSTRAP_HTML = \[[\s\S]*?\];/;
-  if (!bootstrapList.test(source)) throw new Error('sw.js has no EDITOR_BOOTSTRAP_HTML list to restrict');
-  const restricted = `const EDITOR_BOOTSTRAP_HTML = [${JSON.stringify(editorBootstrapPath(targetId))}];`;
-  await writeFile(path, source.replace(bootstrapList, () => restricted));
+  if (!BOOTSTRAP_LIST.test(source)) {
+    throw new Error('sw.js has no EDITOR_BOOTSTRAP_HTML list to restrict');
+  }
+  const bootstrapPath = JSON.stringify(editorBootstrapPath(targetId));
+  const restricted = `const EDITOR_BOOTSTRAP_HTML = [${bootstrapPath}];`;
+  await writeFile(path, source.replace(BOOTSTRAP_LIST, () => restricted));
 }
 
 export async function removeOtherEditors(directory, targetId) {
