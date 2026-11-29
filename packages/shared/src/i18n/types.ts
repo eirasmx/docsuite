@@ -427,7 +427,6 @@ export interface I18nMessages {
   historyPageInfo: string;
   historyPrev: string;
   historyNext: string;
-  historyBack: string;
   historyAutosaveLabel: string;
   historyAutosaveOff: string;
   historyRetention: string;
