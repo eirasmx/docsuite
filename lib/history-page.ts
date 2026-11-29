@@ -18,7 +18,7 @@ import 'ranui/message';
 import { ButtonBuilder, Div, View } from 'ranui/builder';
 import '../styles/history.css';
 import { saveFileToDisk } from 'ranuts/utils';
-import { applyDocumentLanguage, getLanguage, localeHomePath, t, withLocale } from '@ranuts/shared/i18n';
+import { applyDocumentLanguage, getLanguage, t, withLocale } from '@ranuts/shared/i18n';
 import { getDocumentMimeType } from '@ranuts/shared/document-utils';
 import { formatRelativeTime } from './history/relative-time';
 import { clearAllHistory, deleteDoc, getLatestSnapshot, historyUsage, listDocs, pruneExpired } from './history/store';
@@ -342,22 +342,7 @@ async function render(forceSweep = false): Promise<void> {
           .build(),
         Div()
           .class('history-title-row')
-          .children(
-            View('h1').class('history-title').text(t('historyTitle')).build(),
-            Div()
-              .class('history-header-actions')
-              .children(
-                button(
-                  t('historyBack'),
-                  () => {
-                    // Back to the homepage the reader came from, not to English.
-                    window.location.href = localeHomePath(getLanguage());
-                  },
-                  { type: 'text', class: 'history-back' },
-                ),
-              )
-              .build(),
-          )
+          .children(View('h1').class('history-title').text(t('historyTitle')).build())
           .build(),
         View('p').class('history-intro').text(t('historyIntro')).build(),
       )
