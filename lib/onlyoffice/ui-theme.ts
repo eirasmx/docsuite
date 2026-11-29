@@ -1,4 +1,4 @@
-import { installEditorThemeFollow, resolveEditorUiTheme } from '../editor-theme';
+import { resolveEditorUiTheme } from '../editor-theme';
 
 /**
  * Default interface theme for the editor. The v9 loader picks `theme-white`
@@ -14,13 +14,7 @@ export const DEFAULT_UI_THEME = 'theme-classic-light';
 export const UI_THEME_STORAGE_KEY = 'ui-theme-id';
 
 export function resolveUiTheme(): string {
-  // Follows the site's ranui theme (dark site -> theme-dark) unless the user
-  // picked a theme inside the editor; see lib/editor-theme.ts.
+  // Classic light unless the user picked another theme inside the editor;
+  // see lib/editor-theme.ts.
   return resolveEditorUiTheme(DEFAULT_UI_THEME);
-}
-
-// Keep a mounted editor in step with the site theme (top-bar switch, OS
-// switch in system mode) for the page's lifetime; idempotent per module.
-if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
-  installEditorThemeFollow(DEFAULT_UI_THEME);
 }
