@@ -86,23 +86,22 @@ window.onOpenDocument = onOpenDocument;
 window.hideControlPanel = hideControlPanel;
 window.showControlPanel = showControlPanel;
 
-// If the URL already says what to open, the home-state panel must never be
-// painted: it is built visible and only hidden once the document takes over,
-// and on a cold load that gap is long enough to read (a `?saved=` restore adds
-// two dynamic imports before it). Deciding here, before the panel exists,
-// keeps "View/Edit Document / New Word / New Excel / New PowerPoint" off the
-// loading screen instead of racing to remove it afterwards.
+// Every visit that is not embedded opens a document: the one the URL names, or
+// a blank one. The home-state panel must never be painted: it is built visible
+// and only hidden once the document takes over, and on a cold load that gap is
+// long enough to read (a `?saved=` restore adds two dynamic imports before it).
+// Deciding here, before the panel exists, keeps "Open / New" off the loading
+// screen instead of racing to remove it afterwards. The panel stays as the
+// fallback shown when opening fails.
 const params = getAllQueryString();
-const opensSomething = Boolean(
-  params['file'] || params['src'] || params['new'] || params['saved'] || params['open'] === 'local',
-);
-if (opensSomething) document.body.classList.add('opening-document');
+const isEmbedded = document.body.classList.contains('embed-mode');
+if (!isEmbedded) document.body.classList.add('opening-document');
 
 // Initialize UI components
 createControlPanel();
 
 // This bundle runs on /editor (editor.html), the start page of the app: a bare
-// visit shows the New and Open buttons. / is a redirect written at build time
+// visit opens a blank document. / is a redirect written at build time
 // by bin/apply-app-target.mjs.
 // Check for file or src parameter in URL
 // Both parameters support opening document from URL
@@ -125,15 +124,11 @@ window.addEventListener('message', (event: MessageEvent) => {
   if (event.origin === location.origin && event.source === frame?.contentWindow && event.data?.type === 'agent:toggle')
     toggleAgentPanelLazy();
 });
-// Deep-link to a blank document: ?new=<this app's extension> opens the editor
-// straight into a new file (skipping the start page).
-const newExtRaw = params['new'];
-const newExt = typeof newExtRaw === 'string' ? newExtRaw.replace(/^\./, '').toLowerCase() : '';
-const createNewOnLoad = newExt === APP_TARGET.newExtension && !documentUrl;
 // `?open=local`: a static landing page (e.g. /zh-CN/) stashed a picked file in
 // IndexedDB via public/open-local.js — take it out and open it on boot.
-const openParam = params['open'];
-const openLocalOnLoad = openParam === 'local' && !documentUrl && !createNewOnLoad;
+const openLocalOnLoad = params['open'] === 'local' && !documentUrl;
+// Anything that does not name a file to open starts a blank document of this app's type.
+const createNewOnLoad = !documentUrl && !openLocalOnLoad;
 // `?saved=<id>`: which of this browser's saved documents to open. Every
 // editing session stamps its own id here (see lib/history/session.ts), so a
 // reload comes back to the same document instead of a second blank one, and
@@ -148,16 +143,7 @@ const openLocalOnLoad = openParam === 'local' && !documentUrl && !createNewOnLoa
 // saved on this device.
 const savedParam = params['saved'] ?? '';
 
-// Start page orchestration. Only a bare visit (no ?file/?src/?new, not embedded)
-// shows the New and Open buttons. If a document is about to load or be created,
-// or we're embedded, hide them immediately to avoid a flash before the editor
-// takes over.
-const isEmbedded = document.body.classList.contains('embed-mode');
-if (documentUrl || isEmbedded || createNewOnLoad || openLocalOnLoad || savedParam) {
-  hideLanding();
-} else {
-  showControlPanel();
-}
+hideLanding();
 
 void (async () => {
   // A stored snapshot wins over every other way of opening: it is strictly
@@ -186,7 +172,7 @@ void (async () => {
   }
 
   if (createNewOnLoad && !isEmbedded) {
-    await onCreateNew(`.${newExt}`, { docId: savedParam || undefined }).catch((error: unknown) => {
+    await onCreateNew(`.${APP_TARGET.newExtension}`, { docId: savedParam || undefined }).catch((error: unknown) => {
       // A user or WebMCP tool can replace the startup open before it mounts.
       // That cancellation belongs to this fire-and-forget startup task.
       if ((error as { name?: string })?.name !== 'AbortError') throw error;
@@ -208,12 +194,7 @@ void (async () => {
     }
     // Stale deep link (reload, bookmarked URL): nothing pending -- back to the landing.
     window.location.replace('/');
-    return;
   }
-
-  // `?saved=` on its own and nothing stored under it: the document it names was
-  // deleted or has expired, so there is nothing here to show.
-  if (savedParam && !isEmbedded) window.location.replace('/');
 })();
 
 // No boot-time recovery offer here on purpose. Anything shown on boot
