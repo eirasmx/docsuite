@@ -1,4 +1,5 @@
 import { beginDocumentOpen, commitDocumentOpen, isMountedDocumentOpen } from './document-open';
+import { FILE_PICKER_ACCEPT, assertOpenableInApp } from './app-target';
 import { fetchRemoteDocument } from './remote-document';
 import { remoteFileName } from './remote-file-name';
 import { View } from 'ranui/builder';
@@ -30,11 +31,10 @@ export function setUICallbacks(callbacks: { hideControlPanel: () => void; showCo
 // (fileInput.click() below), which display: none does not prevent.
 const fileInput = View('input')
   .attr('type', 'file')
-  // Must stay in step with DOCUMENT_TYPE_MAP (@ranuts/shared/document-utils): the
-  // engine reads OpenDocument and the legacy text formats too, and leaving them
-  // out here greys them out in the picker for no reason -- the file the user was
-  // sent is right there and cannot be selected.
-  .attr('accept', '.docx,.xlsx,.pptx,.doc,.xls,.ppt,.csv,.pdf,.odt,.ods,.odp,.rtf,.txt')
+  // Derived from DOCUMENT_TYPE_MAP for this app's document type: the engine reads
+  // OpenDocument and the legacy formats too, and leaving them out here greys them
+  // out in the picker for no reason.
+  .attr('accept', FILE_PICKER_ACCEPT)
   .attr('style', 'display: none')
   .build() as HTMLInputElement;
 document.body.appendChild(fileInput);
@@ -89,6 +89,7 @@ export const openLocalFile = async (
       hideControlPanelFn();
     }
     opening.assertCurrent();
+    assertOpenableInApp(file.name);
     await handleDocumentOperation({
       file,
       fileName: file.name,
@@ -210,6 +211,7 @@ export const openDocumentFromUrl = async (
     const file = new File([remote.blob], finalFileName, { type: remote.blob.type });
 
     opening.assertCurrent();
+    assertOpenableInApp(finalFileName);
     await handleDocumentOperation({
       file,
       fileName: finalFileName,

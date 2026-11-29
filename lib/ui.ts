@@ -3,6 +3,13 @@ import { prefetchOnIntent, type EditorKind } from './prefetch';
 import { t } from '@ranuts/shared/i18n';
 import { showLoading } from './loading';
 import { onCreateNew, onOpenDocument } from './document';
+import { APP_TARGET } from './app-target';
+
+const NEW_DOCUMENT_BUTTONS = {
+  docx: { id: 'new-word-button', labelKey: 'newWord' },
+  xlsx: { id: 'new-excel-button', labelKey: 'newExcel' },
+  pptx: { id: 'new-pptx-button', labelKey: 'newPowerPoint' },
+} as const;
 
 // Landing hero visibility. The hero (#landing-hero) lives in the served HTML for
 // SEO/GEO; it toggles in lockstep with the legacy control panel so EVERY show/hide
@@ -127,14 +134,14 @@ function buildControlPanel(): HTMLElement {
   // No extension known yet, so this warms the shared loader only.
   prefetchOnIntent(uploadButton);
 
+  const newButton = NEW_DOCUMENT_BUTTONS[APP_TARGET.newExtension];
+
   // Button group - centered horizontally with wrap support
   const buttonGroup = Div()
     .class('control-panel-button-group')
     .children(
       uploadButton,
-      newDocButton('new-word-button', t('newWord'), 'docx'),
-      newDocButton('new-excel-button', t('newExcel'), 'xlsx'),
-      newDocButton('new-pptx-button', t('newPowerPoint'), 'pptx'),
+      newDocButton(newButton.id, t(newButton.labelKey), APP_TARGET.newExtension),
     )
     .build();
 
