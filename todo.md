@@ -12,6 +12,7 @@
 
 ## Known Issues
 
+- [ ] Arial 12 as the default is done for blank Word documents only (lib/onlyoffice/default-text-style.ts, unverified in a running editor). Excel and PowerPoint still use the engine defaults. Their blank documents come from binaries embedded in sdkjs/cell and sdkjs/slide, and this build exposes no confirmed call to change the default font there. Needs a running editor to find the right hook.
 - [ ] Tests that still expect the New and Open start screen or the dark follow behaviour have not been updated or run: test/e2e specs that open a bare /editor and wait for #upload-button or the New button, and any e2e that checks theme-dark follows the site. The start screen is now only the failure fallback.
 - [ ] First Vercel deploy of the `demo` branch is unverified. Check that `/sdkjs/common/wasm/x2t/x2t.wasm.br` is served with `Content-Encoding: br` and that the editor reaches a blank document. Vercel may not pass a custom Content-Encoding through on a static file, and the deployment size must fit the plan's limits. Affects bin/demo/vercel.json.
 - [ ] The split and the release workflow have not been run end to end. bin/split-core.mjs was checked only against small fixtures, and test/unit/split-core.test.ts has not been run because dependencies were not installable here.

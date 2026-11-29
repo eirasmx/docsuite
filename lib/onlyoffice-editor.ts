@@ -4,6 +4,7 @@ import { waitForAppWorkerControl } from './offline-worker-control';
 import { getOnlyOfficeLang, t } from '@ranuts/shared/i18n';
 import { DOCUMENT_TYPE_MAP } from '@ranuts/shared/document-utils';
 import { prepareEditorIframe } from './onlyoffice/iframe-guards';
+import { applyBlankDocumentTextDefaults } from './onlyoffice/default-text-style';
 import { markEditorFrameReady, watchEditorFrame } from './onlyoffice/frame-watchdog';
 import {
   describeOpenFailure,
@@ -250,6 +251,8 @@ function createPersonalEditorInstance(config: {
         releaseOpenAttemptBytes();
         // Re-apply in case the header rendered after onAppReady.
         prepareEditorIframe();
+        const isBlankDocument = !(binData instanceof ArrayBuffer && binData.byteLength > 0);
+        if (isBlankDocument && DOCUMENT_TYPE_MAP[normalizedType] === 'word') applyBlankDocumentTextDefaults();
         // This is a freshly mounted editor whose panels are whatever the
         // mount-time customization made them.
         resetCompactLayoutState();

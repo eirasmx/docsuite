@@ -21,6 +21,10 @@ export type SdkEditorApi = {
   /** Presentation editor: the notes pane, with its getter. */
   asc_ShowNotes?: (visible: boolean) => void;
   getIsNotesShow?: () => boolean;
+  /** Word editor only: the document builder entry point. */
+  GetDocument?: () => {
+    GetDefaultTextPr?: () => { SetFontFamily: (name: string) => void; SetFontSize: (halfPoints: number) => void };
+  } | null;
   /** Word and presentation editors: the rulers, with their getter. */
   asc_SetViewRulers?: (visible: boolean) => void;
   asc_GetViewRulers?: () => boolean;

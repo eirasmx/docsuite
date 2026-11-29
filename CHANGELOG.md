@@ -9,6 +9,8 @@ notes. Entries describe what users experience, not internal refactors.
 
 ### Changed
 
+- New blank Word documents now start in Arial 12 instead of the engine's own
+  default.
 - Each app now opens straight into a new blank document instead of the New and
   Open start screen. The editor always opens in the classic light theme, even
   when the browser or the site is in dark mode, unless you picked another theme
