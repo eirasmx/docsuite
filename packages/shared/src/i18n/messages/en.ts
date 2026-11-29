@@ -7,7 +7,6 @@ import type { I18nMessages } from '../types';
  * message-placeholders cases in test/unit/i18n.test.ts check that.
  */
 export const en: I18nMessages = {
-  editorBackHome: 'Back to home',
   agentSendContextChanged: 'The document or selection changed. Check the current selection, then send again.',
   agentSpeechNoResult: 'No speech recognized. Check your microphone and try again.',
   agentClearImpact: 'Deletes {count} characters from the document body.',

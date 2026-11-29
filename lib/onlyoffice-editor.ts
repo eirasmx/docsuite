@@ -1,4 +1,3 @@
-import { isEmbedMode } from './embed-mode';
 import { getDocumentCloseRevision } from './document-open';
 import 'ranui/message';
 import { waitForAppWorkerControl } from './offline-worker-control';
@@ -190,9 +189,6 @@ function createPersonalEditorInstance(config: {
         name: 'Guest',
       },
       customization: {
-        ...(!isEmbedMode()
-          ? { goback: { url: new URL('/', location.href).href, blank: false, text: t('editorBackHome') } }
-          : {}),
         help: false,
         // Keep About reachable for copyright, version, license and source
         // information. Product marks are hidden separately; see NOTICE.

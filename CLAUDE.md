@@ -65,15 +65,16 @@ codebase, selected by the `APP_TARGET` environment variable (`word`, `excel`, `s
   and `vitest.config.ts`).
 - `bin/build.sh <app>` builds into `dist/<app>`, then runs `bin/apply-app-target.mjs`,
   which writes that app's `manifest.json` and the `/` redirect page, restricts the
-  service worker's `EDITOR_BOOTSTRAP_HTML` to the app's editor, and deletes the other
+  service worker's `EDITOR_BOOTSTRAP_HTML` to the app's editor, appends the app colour for the
+  dark editor theme to the editor's `app.css`, and deletes the other
   apps' engine folders before the vendor tree is hashed into `VENDOR_VERSION`.
 - The PDF viewer ships in every app. It loads `sdkjs/word`, so that folder is never
   pruned. See `unusedVendorFolders` in `bin/app-targets.mjs`.
-- The start page is the bare `/editor` (the control panel with one New button and
-  the Open button). `/` only redirects there.
+- The start page is the bare `/editor`, which opens a blank document of the app's type. The control panel with the New and Open buttons is only the fallback shown when opening fails. `/` only redirects there.
 - Opening a file that belongs to another app is rejected by `assertOpenableInApp`.
 - The Docker image takes `--build-arg APP_TARGET=<app>`.
-- `.github/workflows/release.yml` tests, then builds all three apps and publishes `<app>-editor.zip` and `<app>-editor.html` (single file, `bin/bundle_single_html.js <app>`) to one release. Run it from the Actions tab or push a `v*` tag.
+- `.github/workflows/release.yml` tests, builds all three apps, then runs `bin/split-core.mjs`. A file goes into `core` only when all three builds ship it at the same path with the same bytes; everything else stays in that app's folder (`word`, `excel`, `powerpoint`, named by `releaseFolder` in `bin/app-targets.mjs`). The release carries `core.zip` plus one thin zip per app, and extracting `core.zip` and one app zip into the same folder rebuilds that app exactly. The single-file bundler (`bin/bundle_single_html.js`) is not used there: the engine is too large for one string. Run it from the Actions tab or push a `v*` tag.
+- The same workflow force pushes the split tree to the `demo` branch as a single commit, together with `bin/demo/vercel.json` and `bin/demo/assemble.sh`. Create one Vercel project per app on that branch with the environment variable `APP_FOLDER` set to `word`, `excel` or `powerpoint`. `assemble.sh` merges `core` and that folder into `dist`, which Vercel serves. `main` stays untouched because it is protected.
 
 ---
 

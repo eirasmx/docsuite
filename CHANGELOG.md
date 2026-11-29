@@ -9,6 +9,22 @@ notes. Entries describe what users experience, not internal refactors.
 
 ### Changed
 
+- Each app now opens straight into a new blank document instead of the New and
+  Open start screen. The editor always opens in the classic light theme, even
+  when the browser or the site is in dark mode, unless you picked another theme
+  inside the editor. A dark theme that an earlier version chose for you is reset
+  once.
+- The editor no longer shows the "Back to home" button in its header.
+- The local files page no longer has the "Open the editor" button. The Document
+  Editor name in the header still leads back to the editor.
+- In the dark editor theme the header, the active tab underline and the accent
+  buttons now use the app colour (Word blue, Excel green, PowerPoint orange)
+  instead of plain grey. The light themes already did.
+- Releases now ship `core.zip` (the engine files all three apps share) plus a small
+  zip for each of Word, Excel and PowerPoint, instead of three full size zips.
+  Extract `core.zip` and one app zip into the same folder to run that app. Each
+  release also refreshes a `demo` branch that can be deployed to Vercel, one
+  project per app.
 - The editor is now three standalone apps: Word, Excel and Slides. Each has its
   own build and install name, opens straight to its own New and
   Open buttons, is tinted in its own colour in the browser and installed

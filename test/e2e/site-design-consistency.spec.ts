@@ -158,7 +158,6 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto('/history?locale=en');
     await expect(page.locator('#history-clear-all')).toBeVisible();
-    expect((await part(page, '.history-header-actions r-button')).height).toBe(42);
     expect((await page.locator('#history-clear-all').boundingBox())!.height).toBe(42);
     await page.locator('#history-clear-all').click();
     await expect(page.locator('.confirm-dialog')).toHaveAttribute('heading', 'Delete everything');
@@ -211,7 +210,7 @@ test.describe('coarse pointers', () => {
     for (const route of ['/', '/offline-document-editor', '/history?locale=en', '/embed-demo']) {
       await page.goto(route);
       for (const selector of route.startsWith('/history')
-        ? ['.history-header-actions r-button', '#history-clear-all']
+        ? ['#history-clear-all']
         : route === '/embed-demo'
           ? ['.actions r-button:first-child']
           : ['.cta r-button']) {

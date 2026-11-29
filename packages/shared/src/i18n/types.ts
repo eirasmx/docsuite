@@ -6,7 +6,6 @@
  * different languages no longer touch the same lines.
  */
 export interface I18nMessages {
-  editorBackHome: string;
   agentSpeechNoResult: string;
   agentSendContextChanged: string;
   agentClearImpact: string;
